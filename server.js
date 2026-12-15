@@ -54,6 +54,7 @@ const LITIGATION_TABS = [
   "EDTX",
   "EDMO",
   "SDIL",
+  "GASD",
   "UNFILED",
   "MBFD",
   "ARCHIVED",
@@ -85,6 +86,7 @@ const DOCKETBIRD_COURT_ID_BY_JURISDICTION = {
   EDTX: "txed",
   EDMO: "moed",
   SDIL: "ilsd",
+  GASD: "gasd",
 };
 
 const toDateOnly = (value) => {

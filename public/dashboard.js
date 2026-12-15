@@ -14,6 +14,7 @@ const jurisdictionDisplayLabels = {
   EDTX: "TXED",
   EDMO: "MOED",
   SDIL: "ILSD",
+  GASD: "GASD",
   UNFILED: "UNFILED",
 };
 

@@ -71,7 +71,7 @@ const docketStatusOptions = [
 const caseTypeOptions = ["", "Coresearch", "FAIKERZ", "Knobbe Martens"];
 const assetRestraintOptions = ["", "Yes", "No"];
 
-const docketCaseTabs = ["NDIL", "GAND", "NDIN", "WDPA", "EDWI", "WDTX", "EDTX", "EDMO", "SDIL", "UNFILED"];
+const docketCaseTabs = ["NDIL", "GAND", "NDIN", "WDPA", "EDWI", "WDTX", "EDTX", "EDMO", "SDIL", "GASD", "UNFILED"];
 const LEAD_COUNSEL_ASSIGNEE = "__lead_counsel__";
 const DEFENDANT_ASSIGNEE = "__defendant__";
 const jurisdictionDisplayLabels = {
@@ -84,6 +84,7 @@ const jurisdictionDisplayLabels = {
   EDTX: "TXED",
   EDMO: "MOED",
   SDIL: "ILSD",
+  GASD: "GASD",
   UNFILED: "UNFILED",
   MBFD: "Money Back to Doe",
   ARCHIVED: "ARCHIVED",
