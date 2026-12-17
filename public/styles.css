@@ -669,6 +669,16 @@ thead th {
   min-width: 220px;
 }
 
+/* Product ID shows the full ID (15-digit Temu IDs included) and grows taller if longer */
+#listings-table textarea[name="productId"] {
+  min-width: 150px;
+  font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
+}
+
+#listings-table input[name="sales"] {
+  min-width: 100px;
+}
+
 #listings-table tbody td {
   vertical-align: top;
 }

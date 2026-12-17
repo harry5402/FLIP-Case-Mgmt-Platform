@@ -325,7 +325,7 @@ const wireEditableSections = (defendantId, state) => {
 
 // [name, type, mono, multiline] — multiline fields render as textareas that grow with their content
 const listingFieldDefs = [
-  ["productId", "text", true],
+  ["productId", "text", true, true],
   ["marketplaceId", "text", true],
   ["title", "text", false, true],
   ["infType", "text", false, true],
