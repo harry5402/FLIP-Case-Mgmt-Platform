@@ -176,6 +176,7 @@ Run `git status` and `git branch` quietly. If there's unfinished work, describe 
 ├── server.js                        # Everything: all routes, migrations, business logic, scheduler (~5,420 lines)
 ├── db.js                            # Postgres pool + query() helper
 ├── lib/
+│   ├── defendant-count.js           # "# of Defendants" on the docket: check + save the typed count (blank = automatic)
 │   ├── trademark.js                 # Trademark constants + pure helpers (dates, matter nos., suggestions)
 │   ├── trademark-schema.js          # ensureTrademarkTables() — awaited in start()
 │   ├── trademark-tasks.js           # Trademark item tasks: load, mirror into `tasks`, completion cascade
@@ -327,3 +328,4 @@ Approximate (±50 lines) as of 2026-10-21 — ~5,420 lines total. This is the si
 | 2026-10-15 | Litigation docket: added Eastern District of Missouri — key `EDMO`, shown as `MOED`, DocketBird court `moed`. Court lists live in `server.js` (`LITIGATION_TABS`, `DOCKETBIRD_COURT_ID_BY_JURISDICTION`), `litigation-docket.js`/`.html` (tabs + 2 dropdowns) and `dashboard.js` (labels) — update all of them when adding a court |
 | 2026-10-15 | Litigation docket: added Southern District of Illinois — key `SDIL`, shown as `ILSD`, DocketBird court `ilsd` (same lists as EDMO) |
 | 2026-12-15 | Litigation docket: added Southern District of Georgia — key and label `GASD` (key = label, like GAND), DocketBird court `gasd` (same lists as EDMO) |
+| 2026-12-30 | Litigation docket: **# of Defendants** is editable on every case (was docket-only cases). A typed number overrides the automatic count of defendant records (`litigation_case_state.docket_defendant_count`); clearing the box on a full case returns to automatic. Logic in `lib/defendant-count.js` |

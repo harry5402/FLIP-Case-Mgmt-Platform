@@ -14,6 +14,7 @@ const editTitleModal = document.getElementById("edit-title-modal");
 const closeEditTitleModal = document.getElementById("close-edit-title-modal");
 const editTitleForm = document.getElementById("edit-title-form");
 const editTitleError = document.getElementById("edit-title-error");
+const editTitleDefendantNote = document.getElementById("edit-title-defendant-note");
 const collectionsModal = document.getElementById("collections-modal");
 const closeCollectionsModal = document.getElementById("close-collections-modal");
 const collectionsBody = document.getElementById("collections-body");
@@ -975,7 +976,9 @@ const openEditTitle = (item) => {
     ? item.jurisdiction
     : "NDIL";
   editTitleForm.elements.defendantCount.value = item.defendantCount ?? 0;
-  editTitleForm.elements.defendantCount.disabled = !item.isDocketOnly;
+  editTitleDefendantNote.textContent = item.isDocketOnly
+    ? ""
+    : "Typing a number stops the automatic count for this case. Clear the box to go back to it.";
   editTitleForm.elements.defaultJudgmentAmount.value = item.defaultJudgmentAmount ?? "";
   editTitleForm.elements.localCounsel.value = item.localCounsel || "";
   editTitleModal.classList.remove("hidden");
@@ -1826,6 +1829,13 @@ const init = async () => {
         return;
       }
 
+      // Only send the count when it was changed, so other edits never switch off the automatic count.
+      let docketDefendantCount;
+      if (defendantCountRaw !== String(editingCase.defendantCount ?? 0)) {
+        docketDefendantCount =
+          defendantCountRaw === "" && !editingCase.isDocketOnly ? null : defendantCount;
+      }
+
       try {
         const nextJurisdiction =
           String(formData.get("jurisdiction") || "").trim() || editingCase.jurisdiction || "NDIL";
@@ -1835,7 +1845,7 @@ const init = async () => {
           caseNumber: String(formData.get("caseNumber") || "").trim() || null,
           judge: String(formData.get("judge") || "").trim() || null,
           jurisdiction: nextJurisdiction,
-          docketDefendantCount: editingCase.isDocketOnly ? defendantCount : undefined,
+          docketDefendantCount,
           defaultJudgmentAmount: defaultJudgmentAmountRaw === "" ? null : Number(defaultJudgmentAmountRaw),
           localCounsel: String(formData.get("localCounsel") || "").trim() || null,
           updatedBy: getUser()?.name || getUser()?.email || null,

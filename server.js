@@ -19,6 +19,7 @@ const { parse } = require("csv-parse/sync");
 const { query, withTransaction } = require("./db");
 const { ensureTrademarkTables } = require("./lib/trademark-schema");
 const trademarkTasks = require("./lib/trademark-tasks");
+const { parseDefendantCount, saveDefendantCount } = require("./lib/defendant-count");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -3622,8 +3623,13 @@ app.put("/api/cases/:id", async (req, res) => {
     return res.status(400).json({ error: "Invalid docket status." });
   }
 
+  const parsedDefendantCount = parseDefendantCount(docketDefendantCount);
+  if (parsedDefendantCount.error) {
+    return res.status(400).json({ error: parsedDefendantCount.error });
+  }
+
   const existing = await query(
-    `SELECT c.*, state.docket_status
+    `SELECT c.*, state.docket_status, state.docket_defendant_count
      FROM cases c
      LEFT JOIN litigation_case_state state ON state.case_id = c.id
      WHERE c.id = $1`,
@@ -3678,17 +3684,8 @@ app.put("/api/cases/:id", async (req, res) => {
     ]
   );
 
-  if (docketDefendantCount !== undefined && docketDefendantCount !== null) {
-    const numericDocketDefendantCount = Number(docketDefendantCount);
-    if (Number.isFinite(numericDocketDefendantCount) && numericDocketDefendantCount >= 0) {
-      await query(
-        `INSERT INTO litigation_case_state (case_id, archived, docket_defendant_count)
-         VALUES ($1, FALSE, $2)
-         ON CONFLICT (case_id)
-         DO UPDATE SET docket_defendant_count = EXCLUDED.docket_defendant_count`,
-        [req.params.id, numericDocketDefendantCount]
-      );
-    }
+  if (parsedDefendantCount.change) {
+    await saveDefendantCount(query, req.params.id, parsedDefendantCount.count);
   }
 
   if (docketStatus !== undefined) {
@@ -3703,7 +3700,7 @@ app.put("/api/cases/:id", async (req, res) => {
   }
 
   const refreshed = await query(
-    `SELECT c.*, state.docket_status
+    `SELECT c.*, state.docket_status, state.docket_defendant_count
      FROM cases c
      LEFT JOIN litigation_case_state state ON state.case_id = c.id
      WHERE c.id = $1`,
@@ -3715,8 +3712,8 @@ app.put("/api/cases/:id", async (req, res) => {
     action: "cases.update",
     entityType: "case",
     entityId: req.params.id,
-    before: mapCase(existing.rows[0]),
-    after: mapCase(refreshedCase),
+    before: { ...mapCase(existing.rows[0]), docketDefendantCount: existing.rows[0].docket_defendant_count },
+    after: { ...mapCase(refreshedCase), docketDefendantCount: refreshedCase.docket_defendant_count },
   });
 
   res.json(mapCase(refreshedCase));
