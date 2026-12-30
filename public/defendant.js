@@ -1,6 +1,8 @@
 const defendantTitle = document.getElementById("defendant-title");
 const defendantMeta = document.getElementById("defendant-meta");
 const defendantCaseInfo = document.getElementById("defendant-case-info");
+const defendantProfitSave = document.getElementById("defendant-profit-save");
+const defendantProfitError = document.getElementById("defendant-profit-error");
 const defendantInfoList = document.getElementById("defendant-info-list");
 const defendantNotes = document.getElementById("defendant-notes");
 const representationList = document.getElementById("representation-list");
@@ -29,7 +31,8 @@ const uploadAgreementButton = document.getElementById("upload-agreement-button")
 const uploadAgreementInput = document.getElementById("upload-agreement-input");
 const negotiationUploadStatus = document.getElementById("negotiation-upload-status");
 
-const renderCaseInfo = (currentCase) => {
+const renderCaseInfo = (currentCase, defendant) => {
+  const caseProfit = currentCase.plaintiffProfitPerUnit;
   const rows = [
     ["Case Name", currentCase.caseName || currentCase.title || "—"],
     ["Client Name", currentCase.clientName || "—"],
@@ -37,7 +40,10 @@ const renderCaseInfo = (currentCase) => {
     ["IP Claims", currentCase.ipClaimsSummary || "—"],
     [
       "Plaintiff Profit per Unit",
-      formatMoney(currentCase.plaintiffProfitPerUnit),
+      `<input name="plaintiffProfitPerUnit" type="number" min="0" step="any"
+        value="${escapeHtml(defendant.plaintiffProfitPerUnit ?? "")}"
+        placeholder="${escapeHtml(caseProfit == null ? "Not set" : `Case figure: ${caseProfit}`)}"
+        title="Applies to this defendant only. Leave blank to use the case figure." />`,
     ],
     ["Jurisdiction", currentCase.jurisdiction || currentCase.court || "—"],
     ["Case #", currentCase.caseNumber || currentCase.id || "—"],
@@ -478,7 +484,7 @@ const init = async () => {
     collection: { ...(defendant.collection || {}), ...collectionData },
   };
 
-  renderCaseInfo(currentCase);
+  renderCaseInfo(currentCase, defendant);
   renderDefendantInfo(defendant, state.collection, restrainedRollup, bookkeepingLink.href);
   defendantNotes.value = state.notes;
   renderRepresentation(defendant);
@@ -515,6 +521,31 @@ const init = async () => {
     }
     taskForm.reset();
     closeTask();
+  });
+
+  defendantProfitSave.addEventListener("click", async () => {
+    const input = defendantCaseInfo.querySelector('input[name="plaintiffProfitPerUnit"]');
+    defendantProfitError.textContent = "";
+    // An unreadable number shows as blank, so check validity or it would clear the saved figure.
+    if (!input.checkValidity()) {
+      defendantProfitError.textContent = "Enter a number, 0 or more.";
+      return;
+    }
+    defendantProfitSave.disabled = true;
+    try {
+      const saved = await updateDefendant(defendant.id, {
+        plaintiffProfitPerUnit: input.value === "" ? null : Number(input.value),
+      });
+      if (!saved || saved.error) throw new Error(saved?.error || "Save failed.");
+      defendantProfitSave.textContent = "Saved";
+      setTimeout(() => {
+        defendantProfitSave.textContent = "Save";
+      }, 900);
+    } catch (error) {
+      defendantProfitError.textContent = error.message || "Save failed.";
+    } finally {
+      defendantProfitSave.disabled = false;
+    }
   });
 
   defendantInfoSave.addEventListener("click", async () => {

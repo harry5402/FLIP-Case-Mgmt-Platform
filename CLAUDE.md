@@ -177,6 +177,7 @@ Run `git status` and `git branch` quietly. If there's unfinished work, describe 
 ├── db.js                            # Postgres pool + query() helper
 ├── lib/
 │   ├── defendant-count.js           # "# of Defendants" on the docket: check + save the typed count (blank = automatic)
+│   ├── defendant-profit.js          # Per-defendant Plaintiff Profit per Unit: input check (blank = case figure)
 │   ├── trademark.js                 # Trademark constants + pure helpers (dates, matter nos., suggestions)
 │   ├── trademark-schema.js          # ensureTrademarkTables() — awaited in start()
 │   ├── trademark-tasks.js           # Trademark item tasks: load, mirror into `tasks`, completion cascade
@@ -270,6 +271,7 @@ Approximate (±50 lines) as of 2026-10-21 — ~5,420 lines total. This is the si
 | `mbfd_items` | Money Back to Doe — NOT a case |
 | `audit_logs` | All significant mutations |
 | `weekly_reports` | Generated CSVs, unique per `week_start` |
+| `defendants` | `plaintiff_profit_per_unit` = this defendant's own figure; NULL → use `cases.plaintiff_profit_per_unit` |
 | `defendant_bookkeeping_entries` | Per-defendant modular bookkeeping rows (platform, amount_restrained, notes) |
 | `trademark_clients` | Billing clients for TM work; `is_unresponsive`, `payment_risk`, `has_portfolio_view`, `aliases` |
 | `trademark_matters` | One per firm matter no. (`matter_no_norm` unique); `application_status` (CHECK list in `lib/trademark.js`) |
@@ -329,3 +331,4 @@ Approximate (±50 lines) as of 2026-10-21 — ~5,420 lines total. This is the si
 | 2026-10-15 | Litigation docket: added Southern District of Illinois — key `SDIL`, shown as `ILSD`, DocketBird court `ilsd` (same lists as EDMO) |
 | 2026-12-15 | Litigation docket: added Southern District of Georgia — key and label `GASD` (key = label, like GAND), DocketBird court `gasd` (same lists as EDMO) |
 | 2026-12-30 | Litigation docket: **# of Defendants** is editable on every case (was docket-only cases). A typed number overrides the automatic count of defendant records (`litigation_case_state.docket_defendant_count`); clearing the box on a full case returns to automatic. Logic in `lib/defendant-count.js` |
+| 2026-12-30 | Defendant page: **Plaintiff Profit per Unit** is editable per defendant (new `defendants.plaintiff_profit_per_unit`; blank = case figure, group page still shows the case figure). Input check in `lib/defendant-profit.js` |

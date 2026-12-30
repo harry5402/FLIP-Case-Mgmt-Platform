@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS defendants (
   updated_at DATE,
   updated_by TEXT,
   notes TEXT,
-  listings_count INTEGER DEFAULT 0
+  listings_count INTEGER DEFAULT 0,
+  plaintiff_profit_per_unit NUMERIC
 );
 
 CREATE TABLE IF NOT EXISTS groups (

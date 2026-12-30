@@ -28,6 +28,8 @@ Handle API routes, database access, auth, business logic, and scheduled jobs —
 | `routes/trademark.js` | All `/api/trademark/*` routes + `/api/users/:id/trademark-access` |
 | `routes/email.js` | Microsoft Graph email + Teams integration, email triage (uses Anthropic API), `notifyTaskAssigned` / `notifyOverdueSummary` |
 | `routes/automations.js` | `/api/automations/*` — Playwright-driven jobs (e.g. Exhibit 2 PDF generation) |
+| `lib/defendant-count.js` | "# of Defendants" on the docket: check + save the typed count (blank = automatic) |
+| `lib/defendant-profit.js` | Per-defendant Plaintiff Profit per Unit: input check (blank = case figure) |
 | `lib/trademark.js` | Trademark constants + pure helpers (dates, matter numbers, status list) |
 | `lib/trademark-schema.js` | `ensureTrademarkTables()` — trademark migrations |
 | `lib/trademark-tasks.js` | Trademark item tasks: load, mirror into `tasks` (`syncItemTaskMirrors`), completion/progress cascade from My Tasks |

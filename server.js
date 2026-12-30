@@ -20,6 +20,7 @@ const { query, withTransaction } = require("./db");
 const { ensureTrademarkTables } = require("./lib/trademark-schema");
 const trademarkTasks = require("./lib/trademark-tasks");
 const { parseDefendantCount, saveDefendantCount } = require("./lib/defendant-count");
+const { parseProfitPerUnit } = require("./lib/defendant-profit");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -4077,6 +4078,7 @@ app.get("/api/cases/:id/defendants", async (req, res) => {
       sellerUrl: row.seller_url,
       evidenceUrl: row.evidence_url,
       settlementAgreementLink: row.settlement_agreement_link,
+      plaintiffProfitPerUnit: row.plaintiff_profit_per_unit,
     }))
   );
 });
@@ -4761,7 +4763,13 @@ app.put("/api/defendants/:id", async (req, res) => {
     sellerUrl,
     evidenceUrl,
     plaintiffRepName,
+    plaintiffProfitPerUnit,
   } = req.body;
+
+  const profit = parseProfitPerUnit(plaintiffProfitPerUnit);
+  if (profit.error) {
+    return res.status(400).json({ error: profit.error });
+  }
 
   const existing = await query("SELECT * FROM defendants WHERE id = $1", [
     req.params.id,
@@ -4790,8 +4798,10 @@ app.put("/api/defendants/:id", async (req, res) => {
       seller_location = COALESCE($16, seller_location),
       seller_url = COALESCE($17, seller_url),
       evidence_url = COALESCE($18, evidence_url),
-      plaintiff_rep_name = COALESCE($19, plaintiff_rep_name)
-     WHERE id = $20
+      plaintiff_rep_name = COALESCE($19, plaintiff_rep_name),
+      plaintiff_profit_per_unit =
+        CASE WHEN $20::boolean THEN $21::numeric ELSE plaintiff_profit_per_unit END
+     WHERE id = $22
      RETURNING *`,
     [
       doeNumber,
@@ -4813,6 +4823,8 @@ app.put("/api/defendants/:id", async (req, res) => {
       sellerUrl,
       evidenceUrl,
       plaintiffRepName,
+      profit.change,
+      profit.amount,
       req.params.id,
     ]
   );
@@ -5341,6 +5353,7 @@ const ensureDefendantEvidenceUrl = async () => {
   await query(`ALTER TABLE defendants ADD COLUMN IF NOT EXISTS evidence_url TEXT`);
   await query(`ALTER TABLE defendants ADD COLUMN IF NOT EXISTS plaintiff_rep_name TEXT`);
   await query(`ALTER TABLE defendants ADD COLUMN IF NOT EXISTS settlement_agreement_link TEXT`);
+  await query(`ALTER TABLE defendants ADD COLUMN IF NOT EXISTS plaintiff_profit_per_unit NUMERIC`);
 };
 
 const ensureDefendantBookkeepingTable = async () => {
