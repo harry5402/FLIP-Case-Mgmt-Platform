@@ -222,6 +222,7 @@ const wireEditableSections = (defendantId, state) => {
     notes: false,
     negotiation: false,
     collection: false,
+    profit: false, // last, so a refused figure never holds up the other sections in Save All
   };
 
   const toggle = (button, show) => {
@@ -274,6 +275,28 @@ const wireEditableSections = (defendantId, state) => {
     markDirty("notes", defendantSave);
   });
 
+  const profitInput = defendantCaseInfo.querySelector('[name="plaintiffProfitPerUnit"]');
+  profitInput.addEventListener("input", () => {
+    defendantProfitError.textContent = "";
+    markDirty("profit", defendantProfitSave);
+  });
+
+  const persistProfit = async () => {
+    defendantProfitError.textContent = "";
+    try {
+      // An unreadable number reads as blank, so check validity or it would clear the saved figure.
+      if (!profitInput.checkValidity()) throw new Error("Enter a number, 0 or more.");
+      const saved = await updateDefendant(defendantId, {
+        plaintiffProfitPerUnit: profitInput.value === "" ? null : Number(profitInput.value),
+      });
+      if (!saved || saved.error) throw new Error(saved?.error || "Save failed.");
+      return true;
+    } catch (error) {
+      defendantProfitError.textContent = error.message || "Save failed.";
+      return false;
+    }
+  };
+
   const showSaved = (button) => {
     button.textContent = "Saved";
     setTimeout(() => {
@@ -281,7 +304,9 @@ const wireEditableSections = (defendantId, state) => {
     }, 900);
   };
 
+  // Resolves to false when the section was not saved, so it stays marked as unsaved.
   const persist = async (key) => {
+    if (key === "profit") return persistProfit();
     if (key === "notes") {
       await updateDefendant(defendantId, { notes: state.notes });
       return;
@@ -297,7 +322,7 @@ const wireEditableSections = (defendantId, state) => {
 
   const wireSaveButton = (button, key) => {
     button.addEventListener("click", async () => {
-      await persist(key);
+      if ((await persist(key)) === false) return;
       dirty[key] = false;
       showSaved(button);
       setTimeout(() => {
@@ -312,16 +337,17 @@ const wireEditableSections = (defendantId, state) => {
   wireSaveButton(defendantSave, "notes");
   wireSaveButton(negotiationSave, "negotiation");
   wireSaveButton(collectionSave, "collection");
+  wireSaveButton(defendantProfitSave, "profit");
 
   defendantSaveAll.addEventListener("click", async () => {
     const keys = Object.keys(dirty).filter((key) => dirty[key]);
     for (const key of keys) {
-      await persist(key);
+      if ((await persist(key)) === false) return;
     }
     Object.keys(dirty).forEach((key) => {
       dirty[key] = false;
     });
-    [defendantSave, negotiationSave, collectionSave].forEach(
+    [defendantSave, negotiationSave, collectionSave, defendantProfitSave].forEach(
       (button) => toggle(button, false)
     );
     toggle(defendantSaveAll, false);
@@ -521,31 +547,6 @@ const init = async () => {
     }
     taskForm.reset();
     closeTask();
-  });
-
-  defendantProfitSave.addEventListener("click", async () => {
-    const input = defendantCaseInfo.querySelector('input[name="plaintiffProfitPerUnit"]');
-    defendantProfitError.textContent = "";
-    // An unreadable number shows as blank, so check validity or it would clear the saved figure.
-    if (!input.checkValidity()) {
-      defendantProfitError.textContent = "Enter a number, 0 or more.";
-      return;
-    }
-    defendantProfitSave.disabled = true;
-    try {
-      const saved = await updateDefendant(defendant.id, {
-        plaintiffProfitPerUnit: input.value === "" ? null : Number(input.value),
-      });
-      if (!saved || saved.error) throw new Error(saved?.error || "Save failed.");
-      defendantProfitSave.textContent = "Saved";
-      setTimeout(() => {
-        defendantProfitSave.textContent = "Save";
-      }, 900);
-    } catch (error) {
-      defendantProfitError.textContent = error.message || "Save failed.";
-    } finally {
-      defendantProfitSave.disabled = false;
-    }
   });
 
   defendantInfoSave.addEventListener("click", async () => {
